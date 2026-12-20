@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exact EVApp VoltOps Daylight Minimalist Uber-Driver Palette -->
+    <color name="voltops_bg">#F5F5F7</color>
+    <color name="voltops_surface">#FFFFFF</color>
+    <color name="voltops_surface_subtle">#F1F2F4</color>
+    <color name="voltops_stroke">#E5E7EB</color>
+    <color name="voltops_nav_bg">#FFFFFF</color>
+
+    <color name="voltops_black">#111315</color>
+    <color name="voltops_green">#5D9652</color>
+    <color name="voltops_green_soft">#EBF4E9</color>
+    <color name="voltops_cyan">#1F6FEB</color>
+    <color name="voltops_amber">#D99B26</color>
+    <color name="voltops_amber_soft">#FDF5E6</color>
+
+    <color name="map_land">#EAECEF</color>
+    <color name="map_road">#FFFFFF</color>
+    <color name="map_grid">#DFE3E8</color>
+
+    <!-- Mapped Semantic Tokens (High-Contrast Daylight Consistency) -->
+    <color name="bg_obsidian">#F5F5F7</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="bg_panel">#F1F2F4</color>
+    <color name="border_slate">#E5E7EB</color>
+
+    <color name="text_primary">#111315</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="text_muted">#9CA3AF</color>
+    <color name="text_on_accent">#FFFFFF</color>
+
+    <color name="emerald_solid">#5D9652</color>
+    <color name="emerald_bg">#EBF4E9</color>
+    <color name="amber_solid">#D99B26</color>
+    <color name="amber_bg">#FDF5E6</color>
+    <color name="blue_solid">#1F6FEB</color>
+    <color name="blue_bg">#EFF6FF</color>
+    <color name="rose_solid">#DC2626</color>
+    <color name="rose_bg">#FEE2E2</color>
+    <color name="cyan_solid">#1F6FEB</color>
+</resources>

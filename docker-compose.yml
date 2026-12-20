@@ -1,0 +1,117 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: evfleetos-backend
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: ${APP_NAME:-EV FleetOS Backend}
+      APP_ENV: ${APP_ENV:-development}
+      DEBUG: ${DEBUG:-true}
+      AUTO_INIT_DB: "true"
+      AUTO_SEED_ON_STARTUP: ${AUTO_SEED_ON_STARTUP:-true}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/evfleetos.db}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in root .env}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-720}
+      SEED_DEFAULT_PASSWORD: ${SEED_DEFAULT_PASSWORD:-EvFleet@2026}
+      ED25519_PRIVATE_KEY_B64: ${ED25519_PRIVATE_KEY_B64:-}
+      ED25519_PUBLIC_KEY_B64: ${ED25519_PUBLIC_KEY_B64:-}
+      ED25519_PRIVATE_KEY_FILE: /app/.keys/ed25519_private.key
+      QR_DEFAULT_TTL_HOURS: ${QR_DEFAULT_TTL_HOURS:-720}
+      BOT_SERVICE_API_KEY: ${BOT_SERVICE_API_KEY:?Set BOT_SERVICE_API_KEY in root .env}
+      BOT_INTERNAL_SECRET: ${BOT_INTERNAL_SECRET:?Set BOT_INTERNAL_SECRET in root .env}
+      WHATSAPP_BOT_URL: http://whatsapp-bot:3100
+      BOT_WEBHOOK_WHATSAPP_URL: http://whatsapp-bot:3100/wa/send
+      BOT_WEBHOOK_TELEGRAM_URL: ${BOT_WEBHOOK_TELEGRAM_URL:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://localhost}
+      OPT_WEIGHT_ENERGY_COST: ${OPT_WEIGHT_ENERGY_COST:-1.0}
+      OPT_WEIGHT_DEGRADATION: ${OPT_WEIGHT_DEGRADATION:-12.0}
+      OPT_WEIGHT_PEAK_POWER: ${OPT_WEIGHT_PEAK_POWER:-0.6}
+      OPT_WEIGHT_LATE_PENALTY: ${OPT_WEIGHT_LATE_PENALTY:-500.0}
+      ENERGY_LOAD_FACTOR: ${ENERGY_LOAD_FACTOR:-0.25}
+      ENERGY_GRADE_FACTOR: ${ENERGY_GRADE_FACTOR:-1.8}
+    volumes:
+      - backend_data:/app/data
+      - backend_keys:/app/.keys
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://127.0.0.1:8000}
+        VITE_WHATSAPP_BOT_URL: ${VITE_WHATSAPP_BOT_URL:-http://127.0.0.1:3100}
+    container_name: evfleetos-dashboard
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  whatsapp-bot:
+    build:
+      context: ./whatsapp-bot
+      dockerfile: Dockerfile
+    container_name: evfleetos-whatsapp-bot
+    init: true
+    deploy:
+      replicas: 1
+    ports:
+      - "3100:3100"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3100
+      BACKEND_BASE_URL: http://backend:8000
+      BOT_SERVICE_API_KEY: ${BOT_SERVICE_API_KEY:?Set BOT_SERVICE_API_KEY in root .env}
+      BOT_INTERNAL_SECRET: ${BOT_INTERNAL_SECRET:?Set BOT_INTERNAL_SECRET in root .env}
+      WA_SQLITE_DB_PATH: /app/data/baileys-auth.sqlite
+      WA_WHITELIST_PHONES: ${WA_WHITELIST_PHONES:-+919845000101,+919845000102,+919845000201,+919845000202,+919845000203,+919845000204,+919845000205}
+      WA_DISPATCH_ALERT_PHONE: ${WA_DISPATCH_ALERT_PHONE:-+919845000101}
+      WA_MIN_SEND_INTERVAL_MS: ${WA_MIN_SEND_INTERVAL_MS:-1500}
+      WA_BURST_MAX_PER_MIN: ${WA_BURST_MAX_PER_MIN:-20}
+      WA_PER_RECIPIENT_COOLDOWN_MS: ${WA_PER_RECIPIENT_COOLDOWN_MS:-2500}
+      WA_ALERT_DEDUPE_WINDOW_MS: ${WA_ALERT_DEDUPE_WINDOW_MS:-60000}
+      WA_POLL_PENDING_INTERVAL_MS: ${WA_POLL_PENDING_INTERVAL_MS:-5000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    volumes:
+      - whatsapp_sqlite_data:/app/data
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  telegram-bot:
+    build:
+      context: ./telegram-bot
+      dockerfile: Dockerfile
+    container_name: evfleetos-telegram-bot
+    environment:
+      BACKEND_URL: http://backend:8000
+      BOT_SERVICE_API_KEY: ${BOT_SERVICE_API_KEY:?Set BOT_SERVICE_API_KEY in root .env}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      AUTHORIZED_TELEGRAM_CHAT_IDS: ${AUTHORIZED_TELEGRAM_CHAT_IDS:-}
+      ALERT_POLL_INTERVAL_SECONDS: ${ALERT_POLL_INTERVAL_SECONDS:-3}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: on-failure:3
+
+volumes:
+  backend_data:
+  backend_keys:
+  whatsapp_sqlite_data:

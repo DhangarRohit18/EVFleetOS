@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.EVFleetOS" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/voltops_bg</item>
+        <item name="android:colorBackground">@color/voltops_bg</item>
+        <item name="colorPrimary">@color/voltops_black</item>
+        <item name="colorOnPrimary">@color/text_on_accent</item>
+        <item name="colorSecondary">@color/voltops_green</item>
+        <item name="colorOnSecondary">@color/text_on_accent</item>
+        <item name="colorSurface">@color/voltops_surface</item>
+        <item name="colorSurfaceVariant">@color/voltops_surface_subtle</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/voltops_stroke</item>
+        <item name="android:statusBarColor">@color/voltops_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/voltops_nav_bg</item>
+    </style>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_home"
+        android:title="Trips" />
+    <item
+        android:id="@+id/nav_battery"
+        android:icon="@drawable/ic_battery"
+        android:title="Telemetry" />
+    <item
+        android:id="@+id/nav_charging"
+        android:icon="@drawable/ic_charging"
+        android:title="Charging" />
+    <item
+        android:id="@+id/nav_outbox"
+        android:icon="@drawable/ic_sync"
+        android:title="Outbox" />
+</menu>

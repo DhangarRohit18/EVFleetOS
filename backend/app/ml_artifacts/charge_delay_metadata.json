@@ -1,0 +1,85 @@
+{
+  "model_version": "rf-charge-delay-v1.0",
+  "algorithm": "RandomForestClassifier (scikit-learn)",
+  "delay_threshold": 0.5,
+  "trained_at": "2026-12-20T05:40:34.764153+00:00",
+  "training_data_source": "HYBRID_DB_AND_SIMULATED_DRIVE_CYCLES",
+  "is_estimated": true,
+  "estimation_note": "Model trained on EV energy physics plus simulated urban traffic, HVAC, and SoH variance drive cycles. Predictions estimate charge sufficiency and are not measured battery hardware diagnostics.",
+  "dataset": {
+    "total_samples": 4500,
+    "synthetic_samples": 4050,
+    "db_derived_samples": 450,
+    "delay_positive_count": 2854,
+    "approve_negative_count": 1646,
+    "train_samples": 3600,
+    "test_samples": 900
+  },
+  "metrics": {
+    "accuracy": 0.9722,
+    "precision": 0.9892,
+    "recall": 0.9667,
+    "f1": 0.9779,
+    "roc_auc": 0.9975,
+    "confusion_matrix": [
+      [
+        323,
+        6
+      ],
+      [
+        19,
+        552
+      ]
+    ]
+  },
+  "feature_importances": [
+    {
+      "feature": "energy_to_usable_ratio",
+      "importance": 0.537
+    },
+    {
+      "feature": "usable_kwh_above_reserve",
+      "importance": 0.1403
+    },
+    {
+      "feature": "soc_margin_pct",
+      "importance": 0.0827
+    },
+    {
+      "feature": "distance_km",
+      "importance": 0.0796
+    },
+    {
+      "feature": "current_soc_pct",
+      "importance": 0.0773
+    },
+    {
+      "feature": "nominal_trip_kwh",
+      "importance": 0.0475
+    },
+    {
+      "feature": "base_wh_per_km",
+      "importance": 0.0143
+    },
+    {
+      "feature": "battery_capacity_kwh",
+      "importance": 0.0122
+    },
+    {
+      "feature": "soh_pct",
+      "importance": 0.0045
+    },
+    {
+      "feature": "elevation_gain_per_km",
+      "importance": 0.0025
+    },
+    {
+      "feature": "payload_ratio",
+      "importance": 0.0017
+    },
+    {
+      "feature": "min_reserve_soc_pct",
+      "importance": 0.0004
+    }
+  ]
+}

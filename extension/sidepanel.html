@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VoltFleet — EV Dispatcher Extension</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <!-- VoltFleet Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="vf-logo-badge">&#9889;</div>
+        <div class="brand-meta">
+          <div class="brand-title">
+            Volt<span class="accent-mint">Fleet</span>
+            <span class="ext-tag">EXT</span>
+          </div>
+          <div class="brand-sub">
+            <span class="live-dot"></span>
+            <span id="userSubtitle">Meera Nair (MANAGER)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnOpenDashboard" type="button" class="pill-btn" title="Open Full VoltFleet Web Portal">
+          &#8599; Portal
+        </button>
+        <button id="btnToggleSettings" type="button" class="icon-btn" title="Backend &amp; Portal URL Settings">
+          &#9881;
+        </button>
+      </div>
+    </header>
+
+    <!-- Settings Drawer -->
+    <section id="settingsPanel" class="vf-card settings-card hidden">
+      <div class="row-2">
+        <div>
+          <label class="field-label" for="inputApiUrl">Backend API URL</label>
+          <input id="inputApiUrl" type="url" placeholder="http://127.0.0.1:8000" />
+        </div>
+        <div>
+          <label class="field-label" for="inputDashboardUrl">VoltFleet Portal URL</label>
+          <input id="inputDashboardUrl" type="url" placeholder="http://127.0.0.1:5173" />
+        </div>
+      </div>
+      <button id="btnSaveSettings" type="button" class="btn btn-ghost btn-compact">
+        Save &amp; Reconnect
+      </button>
+    </section>
+
+    <main id="appView" class="popup-stack">
+      <!-- VoltFleet KPI Row (top-2px mint border + icon badge) -->
+      <section class="vf-kpi-grid">
+        <div class="vf-kpi-card">
+          <div class="vf-kpi-icon icon-green">&#128663;</div>
+          <div>
+            <div id="kpiActive" class="vf-kpi-val text-green">--</div>
+            <div class="vf-kpi-lbl">Active EVs</div>
+          </div>
+        </div>
+        <div class="vf-kpi-card">
+          <div class="vf-kpi-icon icon-blue">&#128268;</div>
+          <div>
+            <div id="kpiCharging" class="vf-kpi-val text-blue">--</div>
+            <div class="vf-kpi-lbl">Charging</div>
+          </div>
+        </div>
+        <div class="vf-kpi-card" id="kpiOfflineBox">
+          <div class="vf-kpi-icon icon-amber">&#128267;</div>
+          <div>
+            <div id="kpiAlerts" class="vf-kpi-val text-amber">--</div>
+            <div class="vf-kpi-lbl">Alerts / Off</div>
+          </div>
+        </div>
+        <div class="vf-kpi-card">
+          <div class="vf-kpi-icon icon-mint">&#128230;</div>
+          <div>
+            <div id="kpiPending" class="vf-kpi-val text-white">--</div>
+            <div class="vf-kpi-lbl">Orders</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Fleet Readiness Gauge + Optimization Strip -->
+      <section class="vf-card visual-summary-card">
+        <div class="ring-wrap">
+          <svg class="ring-svg" width="54" height="54" viewBox="0 0 54 54">
+            <circle cx="27" cy="27" r="21" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5" />
+            <circle
+              id="ringArc"
+              cx="27"
+              cy="27"
+              r="21"
+              fill="none"
+              stroke="#00D4AA"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-dasharray="131.95"
+              stroke-dashoffset="131.95"
+              transform="rotate(-90 27 27)"
+            />
+            <text id="ringText" x="27" y="30" text-anchor="middle" fill="#F0F4FF" font-size="11" font-weight="800">--%</text>
+          </svg>
+        </div>
+
+        <div class="visual-meta">
+          <div class="visual-top-row">
+            <span class="visual-title">Fleet Charge &amp; Mix</span>
+            <span id="glanceTimestamp" class="time-pill">Syncing...</span>
+          </div>
+          <div class="mix-bar" title="Active (Green) · Charging (Blue) · Idle/Available (Mint) · Maint (Red)">
+            <span id="mixActive" class="mix-seg mix-green" style="width: 30%"></span>
+            <span id="mixCharging" class="mix-seg mix-blue" style="width: 20%"></span>
+            <span id="mixIdle" class="mix-seg mix-mint" style="width: 40%"></span>
+            <span id="mixMaint" class="mix-seg mix-red" style="width: 10%"></span>
+          </div>
+          <div class="nearby-line">
+            <span class="tag-live">NEARBY</span>
+            <span id="nearbyPreview" class="nearby-text">Scanning GPS hub proximity...</span>
+          </div>
+        </div>
+
+        <button id="btnRunOptimizer" type="button" class="btn btn-primary btn-opt">
+          &#9889; Optimize
+        </button>
+      </section>
+
+      <div id="glanceFeedback" class="alert hidden"></div>
+
+      <!-- VoltFleet Pill Tab Switcher -->
+      <nav class="vf-tab-bar" role="tablist">
+        <button id="tabBtnDispatch" type="button" class="vf-tab-btn active" data-tab="DISPATCH">
+          &#9889; Quick Dispatch
+        </button>
+        <button id="tabBtnVehicles" type="button" class="vf-tab-btn" data-tab="VEHICLES">
+          &#128267; Live EVs (<span id="countVehicles">0</span>)
+        </button>
+        <button id="tabBtnOrders" type="button" class="vf-tab-btn" data-tab="ORDERS">
+          &#128230; Orders (<span id="countOrders">0</span>)
+        </button>
+      </nav>
+
+      <!-- TAB 1: Quick Dispatch & Order Capture -->
+      <section id="tabPanelDispatch" class="vf-card capture-card">
+        <div class="card-head">
+          <div class="card-title-group">
+            <h2 class="section-title">Order Quick-Capture</h2>
+            <span class="badge-mint">AUTO-SYNC</span>
+          </div>
+          <span id="routeDistancePill" class="route-pill">~7.1 km</span>
+        </div>
+
+        <div class="preset-row">
+          <button
+            type="button"
+            class="preset-chip"
+            data-preset="URGENT | EXT-901 | Koramangala Depot to Indiranagar 100ft Rd | 310 kg | 60 min"
+          >
+            &#9889; Urgent 310 kg
+          </button>
+          <button
+            type="button"
+            class="preset-chip"
+            data-preset="NORMAL | EXT-902 | HSR Layout to Whitefield Hub | 480 kg | 90 min"
+          >
+            &#128230; Whitefield 480 kg
+          </button>
+          <button
+            type="button"
+            class="preset-chip preset-warn"
+            data-preset="URGENT | EXT-999 | Peenya Industrial to Bommasandra | 3400 kg | 45 min"
+          >
+            &#9888;&#65039; Overload Test
+          </button>
+        </div>
+
+        <div class="smart-paste-row">
+          <input
+            id="rawCaptureText"
+            type="text"
+            placeholder="Paste order snippet or right-click Send to EV FleetOS..."
+          />
+          <button id="btnParseText" type="button" class="btn btn-fill">Fill</button>
+        </div>
+
+        <form id="captureForm" class="form-grid">
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="capOrderCode">Order Code</label>
+              <input id="capOrderCode" type="text" placeholder="Auto (EXT-...)" />
+            </div>
+            <div>
+              <label class="field-label" for="capPriority">Priority</label>
+              <select id="capPriority">
+                <option value="NORMAL">NORMAL</option>
+                <option value="URGENT">URGENT</option>
+                <option value="LOW">LOW</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="capPickup">Pickup Hub</label>
+              <input id="capPickup" type="text" required value="Koramangala Depot" />
+            </div>
+            <div>
+              <label class="field-label" for="capDrop">Drop Hub</label>
+              <input id="capDrop" type="text" required value="Indiranagar 100ft Rd" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="capPayload">Payload (kg)</label>
+              <input id="capPayload" type="number" min="1" max="25000" required value="350" />
+            </div>
+            <div>
+              <label class="field-label" for="capDeadlineMins">Deadline (mins)</label>
+              <input id="capDeadlineMins" type="number" min="15" max="1440" required value="90" />
+            </div>
+          </div>
+
+          <button id="btnCaptureSubmit" type="submit" class="btn btn-primary btn-submit">
+            &#9889; Submit &amp; Check EV Feasibility
+          </button>
+        </form>
+
+        <div id="captureVerdict" class="verdict hidden"></div>
+      </section>
+
+      <!-- TAB 2: Visual EV Battery Cards -->
+      <section id="tabPanelVehicles" class="vf-list-wrap hidden">
+        <div id="vehiclesList" class="vf-card-list">
+          <div class="empty-msg">Loading live EV telemetry...</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Live Orders & Extension Imports -->
+      <section id="tabPanelOrders" class="vf-list-wrap hidden">
+        <div id="ordersList" class="vf-card-list">
+          <div class="empty-msg">Loading recent dispatch orders...</div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

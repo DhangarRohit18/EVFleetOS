@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/etRecipientNote"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:hint="Recipient name / delivery note (optional)"
+        android:inputType="textCapSentences"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_muted" />
+
+    <Button
+        android:id="@+id/btnCaptureProofPhoto"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp"
+        android:text="Capture Proof Photo (Compressed JPEG)"
+        android:textColor="@color/cyan_solid" />
+
+    <TextView
+        android:id="@+id/tvProofStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="No photo attached"
+        android:textColor="@color/text_muted"
+        android:textSize="12sp" />
+</LinearLayout>
